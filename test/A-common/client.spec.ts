@@ -112,6 +112,7 @@ describe('client', () => {
       connection.queryResult = {
         command: 'SELECT',
         rows: [{ a: 1 }],
+        rowCount: 1,
       } as any;
       const obj: any = { sql: 'select 1' };
       await client._query(connection.asConnection(), obj);

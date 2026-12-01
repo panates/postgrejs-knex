@@ -62,8 +62,9 @@ export interface PostgrejsQueryResult<R = any> {
   commandTag: string;
   /**
    * The count from the command tag, as `pg` reports it: rows affected for
-   * INSERT, UPDATE, DELETE and MERGE, rows returned for SELECT, and
-   * `null` for a command that carries no count at all.
+   * INSERT, UPDATE, DELETE and MERGE, rows returned for SELECT and FETCH,
+   * rows moved past for MOVE, and `null` for a command whose tag carries
+   * no count.
    */
   rowCount: number | null;
   /** The rows, empty rather than absent when a statement returns none. */
@@ -71,23 +72,6 @@ export interface PostgrejsQueryResult<R = any> {
   /** What the columns were. */
   fields: PostgrejsFieldInfo[];
 }
-
-/**
- * The commands whose tag carries a row count, as the protocol defines
- * them. Every other command answers `rowCount: null` through `pg`.
- *
- * @see {@link https://www.postgresql.org/docs/current/protocol-message-formats.html}
- */
-const COUNTED_COMMANDS = new Set([
-  'INSERT',
-  'DELETE',
-  'UPDATE',
-  'MERGE',
-  'SELECT',
-  'MOVE',
-  'FETCH',
-  'COPY',
-]);
 
 /** The first word of a command tag, which is all `pg` keeps. */
 function firstWord(tag: string): string {
@@ -122,30 +106,18 @@ function toFieldInfo(
  * @param format The wire format the columns were asked for in.
  * @returns The result in `pg`'s shape.
  */
-/* Two of the three conversions exist because PostgreJS leaves a field unset
-   where there is nothing to report and `pg` says `[]` or `null` in the same
-   place, and Knex's own `processResponse` reads both without checking.
+/* The `?? []` and `?? null` defaults exist because PostgreJS leaves a field
+   unset where there is nothing to report and `pg` says `[]` or `null` in the
+   same place, and Knex's own `processResponse` reads them without checking.
 
-   `rowCount` is deliberately not `rowsAffected` alone. PostgreJS sets that
-   only for INSERT/UPDATE/DELETE/MERGE, on the grounds that what a SELECT
-   reports is rows returned rather than rows affected - which is true, and is
-   also not what `pg` does: `pg` reports whatever count the command tag
-   carried, for whatever command it was, and `null` for a command whose tag
-   carries none.
-
-   So the count is rebuilt from the command rather than taken from the row
-   array alone, which is not the same thing: `show transaction_isolation`
-   and `explain select 1` both return a row and both answer `rowCount: null`
-   through `pg`, because `SHOW` and `EXPLAIN` carry no count. For SELECT and
-   FETCH the row array *is* the count - PostgreJS fetches every row by
-   default - so the length stands in for it exactly.
-
-   MOVE and COPY are where this stops being exact: their tags carry a count
-   and return no rows, so `pg` reports a number here and this reports
-   `null`. PostgreJS discards the count for every command but the four it
-   calls affected, and there is nothing left to read it from - written up in
-   `../postgrejs/.claude/local/command-tag-row-count.md`. Neither command
-   reaches this path through Knex's own API. */
+   `rowCount` is PostgreJS's `rowCount`, not its `rowsAffected`. PostgreJS
+   sets `rowsAffected` only for INSERT/UPDATE/DELETE/MERGE, on the grounds
+   that what a SELECT reports is rows returned rather than rows affected;
+   `pg` reports whatever count the command tag carried, for whatever command
+   it was, and `null` for a command whose tag carries none. PostgreJS's
+   `rowCount`, from 3.17.0 on, is that same figure. Before it, this package
+   rebuilt the count from the command and the row array, which could not
+   recover MOVE's or COPY's. */
 export function toQueryResult<R = Row>(
   result: CommandResult,
   format: 'binary' | 'text' = 'binary',
@@ -156,9 +128,7 @@ export function toQueryResult<R = Row>(
   return {
     command,
     commandTag: tag,
-    rowCount:
-      result.rowsAffected ??
-      (COUNTED_COMMANDS.has(command) && result.rows ? rows.length : null),
+    rowCount: result.rowCount ?? null,
     rows,
     fields: result.fields
       ? result.fields.map(field => toFieldInfo(field, format))

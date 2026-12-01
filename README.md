@@ -18,7 +18,7 @@ are.
 npm install knex-postgrejs knex postgrejs
 ```
 
-`knex` (>=3.0.1 <4) and `postgrejs` (>=3.15 <4) are peer dependencies. Node >=22, and PostgreSQL 14
+`knex` (>=3.0.1 <4) and `postgrejs` (>=3.17 <4) are peer dependencies. Node >=22, and PostgreSQL 14
 or later - 16 and 18 are what CI runs.
 
 ## Quick start

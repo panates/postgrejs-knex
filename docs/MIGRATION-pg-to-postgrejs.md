@@ -96,8 +96,7 @@ One value differs: `format` reports `'binary'`, because that is what PostgreJS a
 parser tables.
 
 `rowCount` is the command tag's count, as before: a number for the commands whose tag carries one,
-`null` for the rest. `MOVE` and `COPY` are the exception - their count is the one thing PostgreJS
-does not keep, so they report `null`. Neither reaches this path through Knex's own API.
+`null` for the rest.
 
 ## Errors
 
