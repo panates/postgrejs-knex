@@ -89,6 +89,13 @@ const COUNTED_COMMANDS = new Set([
   'COPY',
 ]);
 
+/**
+ * A result from a PostgreJS that reports the command tag's count. The
+ * field is declared here because the oldest PostgreJS this package
+ * accepts does not have it.
+ */
+type TaggedResult = CommandResult & { rowCount?: number };
+
 /** The first word of a command tag, which is all `pg` keeps. */
 function firstWord(tag: string): string {
   const space = tag.indexOf(' ');
@@ -140,12 +147,12 @@ function toFieldInfo(
    FETCH the row array *is* the count - PostgreJS fetches every row by
    default - so the length stands in for it exactly.
 
-   MOVE and COPY are where this stops being exact: their tags carry a count
-   and return no rows, so `pg` reports a number here and this reports
-   `null`. PostgreJS discards the count for every command but the four it
-   calls affected, and there is nothing left to read it from - written up in
-   `../postgrejs/.claude/local/command-tag-row-count.md`. Neither command
-   reaches this path through Knex's own API. */
+   PostgreJS releases after 3.16.1 report the tag's count themselves, as
+   `rowCount`, for every command whose tag has one. That is the same figure
+   `pg` reports, so it is taken first, and the rebuild below only runs on an
+   older PostgreJS. There MOVE and COPY stay inexact: their tags carry a
+   count and return no rows, so `pg` reports a number and this reports
+   `null`. Neither command reaches this path through Knex's own API. */
 export function toQueryResult<R = Row>(
   result: CommandResult,
   format: 'binary' | 'text' = 'binary',
@@ -157,6 +164,7 @@ export function toQueryResult<R = Row>(
     command,
     commandTag: tag,
     rowCount:
+      (result as TaggedResult).rowCount ??
       result.rowsAffected ??
       (COUNTED_COMMANDS.has(command) && result.rows ? rows.length : null),
     rows,

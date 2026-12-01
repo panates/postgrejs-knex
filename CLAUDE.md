@@ -54,9 +54,10 @@ The facts below were measured against a live server on PostgreJS 3.15, not recal
 `rowDecoder: 'object'` is passed, which is what Knex reads.
 
 **A result carries `command` (the whole tag), `fields`, `rows` and `rowsAffected`.** `rowsAffected`
-is set for INSERT/UPDATE/DELETE/MERGE only, so `rowCount` is rebuilt in `src/result.ts` from the
-command - see the note there, and `../postgrejs/.claude/local/command-tag-row-count.md` for the
-part that cannot be rebuilt.
+is set for INSERT/UPDATE/DELETE/MERGE only. PostgreJS releases after 3.16.1 also carry `rowCount`,
+the tag's count for every command that has one, and `src/result.ts` takes that first; on an older
+PostgreJS it rebuilds the count from the command, which cannot recover MOVE's or COPY's - see the
+note there.
 
 **Parameters are `$1`-style**, passed as `options.params`, so Knex's compiled SQL needs no
 rewriting - but their types matter. PostgreJS sends strings, dates and arrays of numbers or strings
@@ -187,7 +188,7 @@ Single-package: the repository *is* the package. `.rmanrc.yml` inherits `@panate
   it answered, what it should answer, and the smallest reproduction that shows the difference. That
   repository's own session fixes it at the source. A workaround is allowed only when the user is
   asked for one and says yes; it then carries a comment naming the task file it waits on.
-  `command-tag-row-count.md` is the one open finding.
+  No finding is open.
 - Adapting to Knex is not a fixup. `hidePassword` and the connection-settings translation are this
   package's job: Knex mutates what it is handed and spells its options `pg`'s way, and neither is
   something PostgreJS should change.

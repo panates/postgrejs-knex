@@ -54,6 +54,20 @@ describe('result', () => {
     expect(result.rowCount).toBe(2);
   });
 
+  it("takes the tag's count from PostgreJS when it reports one", () => {
+    // A MOVE returns no rows, so only the tag knows how far it went.
+    const result = toQueryResult({
+      command: 'MOVE',
+      rowCount: 3,
+    } as CommandResult);
+    expect(result.rowCount).toBe(3);
+  });
+
+  it('answers a null count for a MOVE when PostgreJS is too old to report it', () => {
+    const result = toQueryResult({ command: 'MOVE' } as CommandResult);
+    expect(result.rowCount).toBeNull();
+  });
+
   it('answers an empty row array where PostgreJS leaves it unset', () => {
     const result = toQueryResult({ command: 'INSERT' } as CommandResult);
     expect(result.rows).toEqual([]);
