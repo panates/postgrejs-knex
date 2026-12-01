@@ -221,8 +221,8 @@ importers:
         specifier: ^4.17.1
         version: 4.17.1(pg@8.23.1)
       postgrejs:
-        specifier: ^3.16.1
-        version: 3.16.1
+        specifier: ^3.17.0
+        version: 3.17.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1765,8 +1765,8 @@ packages:
     resolution: {integrity: sha512-TfySrs/5nm8fQJDcBDuUng3VOUKsd7S+zqvbOTiGXHfxX4wK31ard+hoNuvkicM/2YFzlpDgABOevKSsB4G/FA==}
     engines: {node: '>= 6'}
 
-  postgrejs@3.16.1:
-    resolution: {integrity: sha512-YpkqqSxJdE+G8TyJ2g7yqifWQ3VWtNHlw0Z+iDjn1spqr7sx9Dr4/jq5iOXraqASl14rExy7P5PufcEa51/enw==}
+  postgrejs@3.17.0:
+    resolution: {integrity: sha512-bobX8Kl9BeLRjUtT6UhvERjCl/cagiufJF7szxdJl8nTyDl8FIGR39MXJUwgwtcWAvwgZHfC0/6Zx244BgaVXg==}
     engines: {node: '>=22.0'}
 
   postgres-array@2.0.0:
@@ -3530,7 +3530,7 @@ snapshots:
 
   pirates@4.0.7: {}
 
-  postgrejs@3.16.1:
+  postgrejs@3.17.0:
     dependencies:
       '@jsopen/objects': 2.3.4
       doublylinked: 2.5.6

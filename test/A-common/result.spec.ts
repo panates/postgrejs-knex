@@ -13,49 +13,26 @@ describe('result', () => {
     expect(result.commandTag).toBe('CREATE INDEX');
   });
 
-  it('counts rows affected for a statement that reports them', () => {
+  it("takes the tag's count from PostgreJS", () => {
     const result = toQueryResult({
       command: 'UPDATE',
       rowsAffected: 3,
+      rowCount: 3,
     } as CommandResult);
     expect(result.rowCount).toBe(3);
   });
 
-  it('counts rows returned for a select, which reports none', () => {
+  it('counts rows returned for a select, which reports no rows affected', () => {
     const result = toQueryResult({
       command: 'SELECT',
       rows: [{ a: 1 }, { a: 2 }],
+      rowCount: 2,
     } as CommandResult);
     expect(result.rowCount).toBe(2);
   });
 
-  it('answers a null count where there is no count at all', () => {
-    const result = toQueryResult({ command: 'BEGIN' } as CommandResult);
-    expect(result.rowCount).toBeNull();
-  });
-
-  it('answers a null count for a command that returns rows but no count', () => {
-    // `show` and `explain` both return a row and both carry no count in
-    // their tag, which is what `pg` reports.
-    for (const command of ['SHOW', 'EXPLAIN']) {
-      const result = toQueryResult({
-        command,
-        rows: [{ a: 1 }],
-      } as CommandResult);
-      expect(result.rowCount).toBeNull();
-    }
-  });
-
-  it('counts the rows a fetch returned', () => {
-    const result = toQueryResult({
-      command: 'FETCH',
-      rows: [{ a: 1 }, { a: 2 }],
-    } as CommandResult);
-    expect(result.rowCount).toBe(2);
-  });
-
-  it("takes the tag's count from PostgreJS when it reports one", () => {
-    // A MOVE returns no rows, so only the tag knows how far it went.
+  it('counts a MOVE, which returns no rows', () => {
+    // Only the tag knows how far a MOVE went.
     const result = toQueryResult({
       command: 'MOVE',
       rowCount: 3,
@@ -63,9 +40,16 @@ describe('result', () => {
     expect(result.rowCount).toBe(3);
   });
 
-  it('answers a null count for a MOVE when PostgreJS is too old to report it', () => {
-    const result = toQueryResult({ command: 'MOVE' } as CommandResult);
-    expect(result.rowCount).toBeNull();
+  it('answers a null count where the tag carries none', () => {
+    // `show` returns a row and carries no count in its tag, which is what
+    // `pg` reports as null.
+    for (const command of ['BEGIN', 'SHOW']) {
+      const result = toQueryResult({
+        command,
+        rows: command === 'SHOW' ? [{ a: 1 }] : undefined,
+      } as CommandResult);
+      expect(result.rowCount).toBeNull();
+    }
   });
 
   it('answers an empty row array where PostgreJS leaves it unset', () => {

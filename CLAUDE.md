@@ -54,10 +54,9 @@ The facts below were measured against a live server on PostgreJS 3.15, not recal
 `rowDecoder: 'object'` is passed, which is what Knex reads.
 
 **A result carries `command` (the whole tag), `fields`, `rows` and `rowsAffected`.** `rowsAffected`
-is set for INSERT/UPDATE/DELETE/MERGE only. PostgreJS releases after 3.16.1 also carry `rowCount`,
-the tag's count for every command that has one, and `src/result.ts` takes that first; on an older
-PostgreJS it rebuilds the count from the command, which cannot recover MOVE's or COPY's - see the
-note there.
+is set for INSERT/UPDATE/DELETE/MERGE only. From 3.17.0, the peer floor, a result also carries
+`rowCount`, the tag's count for every command that has one, which is `pg`'s `rowCount`;
+`src/result.ts` passes it on and answers `null` where it is unset.
 
 **Parameters are `$1`-style**, passed as `options.params`, so Knex's compiled SQL needs no
 rewriting - but their types matter. PostgreJS sends strings, dates and arrays of numbers or strings
