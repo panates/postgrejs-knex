@@ -1,5 +1,19 @@
 # Changelog
-<!-- rman:documented-up-to d18488ee218fd6477accd38fc31e28c8e1d9fc9e -->
+<!-- rman:documented-up-to 3063206ca3f142ba766e6fcd122834eb45fd8a09 -->
+
+## v1.1.0 (2026-12-01)
+
+### ✨ Features
+
+- take the command tag's row count from PostgreJS when it reports one (f60523e)
+- require PostgreJS 3.17.0 and pass its rowCount through (517dcae)
+
+### 🧹 Chores
+
+- **deps:** upgrade postgrejs, @types/node and the eslint configs (79e84fd)
+- **deps:** upgrade globals to 17.15.0 (2024266)
+
+---
 
 ## v1.0.4 (2026-11-27)
 
